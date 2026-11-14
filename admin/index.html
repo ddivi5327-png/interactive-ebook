@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner page</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:20px auto;padding:0 12px}input{width:100%;padding:10px;margin:6px 0;font-size:16px;box-sizing:border-box}button{padding:8px 14px;font-size:15px;margin:4px 4px 4px 0}table{width:100%;border-collapse:collapse;margin:8px 0 22px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left;font-size:14px}h3{margin-bottom:0}</style></head>
+<body><h2>Owner page</h2>
+<input id="key" type="password" placeholder="Admin key" autocomplete="off">
+<button id="load">Load / refresh accounts</button>
+<input id="q" placeholder="Search by parent email">
+<input id="em" type="email" placeholder="Parent email to change">
+<button id="mp">Mark PAID</button><button id="mu">Mark not paid</button>
+<p id="out"></p>
+<h3>PAID accounts (<span id="tpn">0</span>)</h3>
+<table><thead><tr><th>Email</th><th>Joined</th><th>Paid on</th><th>Letters</th><th></th></tr></thead><tbody id="tp"></tbody></table>
+<h3>NOT PAID accounts (<span id="tun">0</span>)</h3>
+<table><thead><tr><th>Email</th><th>Joined</th><th></th><th>Letters</th><th></th></tr></thead><tbody id="tu"></tbody></table>
+<script src="admin.js"></script></body></html>

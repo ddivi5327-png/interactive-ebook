@@ -1,0 +1,8 @@
+// Your settings. Put this file in the SAME folder as index.html (the public folder).
+// Change the lines below once. Updates to index.html will NOT overwrite this file.
+window.CFG = {
+  API: '',                                            // leave empty: the server also hosts the book
+  CHAT: 'https://ig.me/m/YOUR_INSTAGRAM_USERNAME',    // your Instagram chat link
+  PRICE: '₹199',                                      // price shown to parents
+  BOOK: 'ABC EBOOK'                                   // book name
+};
