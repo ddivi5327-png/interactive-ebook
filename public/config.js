@@ -14,7 +14,7 @@
 window.CFG = {
   API: '',                                            // leave empty: the server also hosts the book
   CHAT: 'https://ig.me/m/YOUR_INSTAGRAM_USERNAME',    // your Instagram chat link
-  MRP: '₹100',                                       // original marked price
-  PRICE: '₹75',                                      // current offer price
+  MRP: '₹150',                                       // original marked price
+  PRICE: '₹100',                                      // current offer price
   BOOK: 'ABC EBOOK'                                   // book name
 };
