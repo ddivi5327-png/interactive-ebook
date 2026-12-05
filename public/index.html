@@ -1074,8 +1074,6 @@
 
 
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -1741,7 +1739,7 @@
       again: ['Almost! Say {w} again.', 'கிட்டத்தட்ட! மீண்டும் {w} சொல்லுங்கள்.'],
       ok: ['Good try! Let’s color now.', 'நல்ல முயற்சி! இப்போது வண்ணம் தீட்டலாம்.'],
       tap: ['Tap the blinking part and paint it {c}.', 'மினுங்கும் பகுதியைத் தொட்டு {c} நிறம் தீட்டுங்கள்.'],
-      first: ['Listen first!', 'முதலில் கேளுங்கள்!'],
+      first: ['Listen!', 'கேளுங்கள்!'],
       choose: ['Choose your favorite pet!', 'உங்களுக்குப் பிடித்த செல்லப்பிராணியைத் தேர்ந்தெடுங்கள்!'],
       meet: ['Hi! I am your {P}! Thank you for choosing me! I am so happy!', 'வணக்கம்! நான் உங்கள் {P}! என்னைத் தேர்ந்தெடுத்ததற்கு நன்றி! எனக்கு மிகவும் மகிழ்ச்சி!'],
       hillgo: ['Let’s climb up the hill!', 'வாருங்கள், மலை மேல் ஏறலாம்!'],
@@ -1756,12 +1754,12 @@
       nomic: ['I can’t use the microphone here. That’s okay! Let’s color now.', 'இங்கே மைக்கைப் பயன்படுத்த முடியவில்லை. பரவாயில்லை! இப்போது வண்ணம் தீட்டலாம்.'],
       pick: ['Tap the {w} sticker below.', 'கீழே உள்ள {w} ஸ்டிக்கரைத் தொடுங்கள்.'],
       place: ['Now tap the blinking hole at the top to place it!', 'இப்போது மேலே மினுங்கும் துளையைத் தொட்டு வையுங்கள்!'],
-      dm1: ['Watch me! First I pick the color.', 'பாருங்கள்! முதலில் நான் நிறத்தைத் தேர்ந்தெடுக்கிறேன்.'],
+      dm1: ['Watch me! I pick the color.', 'பாருங்கள்! நான் நிறத்தைத் தேர்ந்தெடுக்கிறேன்.'],
       dm2: ['Then I tap the part to paint it.', 'பிறகு அந்தப் பகுதியைத் தொட்டு வண்ணம் தீட்டுகிறேன்.'],
       dm3: ['See? Now you try!', 'பார்த்தீர்களா? இப்போது நீங்கள் செய்யுங்கள்!'],
       dm4: ['Watch me! I will trace the letter.', 'பாருங்கள்! நான் எழுத்தை வரைகிறேன்.'],
       dm5: ['Now you trace it!', 'இப்போது நீங்கள் வரையுங்கள்!'],
-      pickc: ['First tap the {c} color.', 'முதலில் {c} நிறத்தைத் தொடுங்கள்.'],
+      pickc: ['Tap the {c} color.', '{c} நிறத்தைத் தொடுங்கள்.'],
       trace: ['Beautiful! Now trace the letter with your finger.', 'அழகு! இப்போது எழுத்தை விரலால் வரையுங்கள்.'],
       stk: ['Yay! You got the {w} sticker! Let’s put it in my {F}.', 'ஹே! உங்களுக்கு {w} ஸ்டிக்கர் கிடைத்தது! இப்போது வைக்கலாம்.'],
       drag: ['Drag the {w} into the blinking hole in my {F}!', '{w} ஸ்டிக்கரை மினுங்கும் துளைக்குள் இழுத்து வையுங்கள்!'],
@@ -2006,10 +2004,22 @@
     }
     function prevPage() { if (i > 0) { i--; go('level', 1) } }
     function nextPage() { if (!placed[i]) { pt(t('finish')); return } if (i >= 25) return go('end'); if (i + 1 > 2 && !me.paid) return go('lock'); i++; go('level') }
-    function startColor() { if (step > 1) return; step = 2; hint() }
+    function startColor() { if (step > 1) return; step = 2; cnt() == 0 ? demoColor() : hint() }
     function hint() {
-      if (L[i][2].every((x, j) => touched[j])) { startTrace(1); return }
-      if (!col && !Object.keys(touched).length) guide(null, lang == 'ta' ? 'உங்களுக்குப் பிடித்த நிறங்களால் வண்ணம் தீட்டுங்கள்.' : 'Colour the picture with any colours you like.')
+      const s = L[i][2], k = wk >= 0 && !touched[wk] ? wk : (s.findIndex((x, j) => !touched[j] && x.at(-1) == col) + 1 || s.findIndex((_, j) => !touched[j]) + 1) - 1;
+      if (k < 0) { startTrace(1); return }
+      const need = s[k].at(-1), cn = CN[need][lang == 'ta' ? 1 : 0];
+      if (col != need) guide(document.querySelector(`.pal i[data-c="${need}"]`), t('pickc', { c: cn }));
+      else guide(document.querySelector(`#r [data-k="${k}"]`), t('tap', { c: cn }))
+    }
+    function demoColor() {
+      const s = L[i][2], c = s[0].at(-1); demo = 1;
+      guide(document.querySelector(`.pal i[data-c="${c}"]`), t('dm1'), () => {
+        col = c; sel(); setTimeout(() => {
+          const r = document.querySelector('#r [data-k="0"]');
+          guide(r, t('dm2'), () => setTimeout(() => { touched[0] = c; r.setAttribute('fill', CM[c]); pt(t('dm3'), () => { demo = 0; hint() }) }, 500))
+        }, 500)
+      })
     }
     const sel = () => document.querySelectorAll('.pal i').forEach(x => x.classList.toggle('on', x.dataset.c == col));
     function eraser() { if (step < 2 || demo) return; erase = !erase; $('er').classList.toggle('on', erase); if (erase) pt(t('erase')) }
@@ -2022,7 +2032,8 @@
         if (step < 2) { pt(t('first')); return }
         const k = +x.dataset.k;
         if (erase) { delete touched[k]; x.setAttribute('fill', '#fff'); erase = false; $('er').classList.remove('on'); hint(); return }
-        if (!col) { pt(lang == 'ta' ? 'ஒரு நிறத்தைத் தேர்ந்தெடுங்கள்.' : 'Pick any colour.'); return }
+        const need = L[i][2][k].at(-1), cn = CN[need][lang == 'ta' ? 1 : 0]; if (touched[k]) return;
+        if (col != need) { wk = k; col = ''; sel(); guide(document.querySelector(`.pal i[data-c="${need}"]`), t('wrong', { c: cn })); return }
         touched[k] = col; wk = -1; x.setAttribute('fill', CM[col]); hint()
       }
     });
