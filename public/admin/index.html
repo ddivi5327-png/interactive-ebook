@@ -1,1 +1,284 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Owner Page</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 900px;
+            margin: 25px auto;
+            padding: 0 14px;
+            background: #f7f7f7;
+            color: #222;
+        }
+
+        h2 {
+            margin-bottom: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            margin: 7px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 9px 13px;
+            margin: 4px;
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .load-btn {
+            background: #222;
+            color: white;
+        }
+
+        .paid-btn {
+            background: #168448;
+            color: white;
+        }
+
+        .unpaid-btn {
+            background: #d58a17;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .switch-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 18px 0;
+        }
+
+        .switch-buttons button {
+            flex: 1;
+            padding: 12px;
+            font-weight: bold;
+        }
+
+        .switch-buttons button.active {
+            outline: 3px solid #aaa;
+            outline-offset: 1px;
+        }
+
+        h3 {
+            margin-top: 22px;
+        }
+
+        #out {
+            font-size: 14px;
+            margin: 12px 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 580px;
+            border-collapse: collapse;
+            background: white;
+            margin: 12px 0 28px;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid #ddd;
+            padding: 10px 7px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #eee;
+        }
+
+        /* Small delete confirmation popup */
+
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            z-index: 9999;
+        }
+
+        .popup-box {
+            background: white;
+            width: 310px;
+            max-width: 100%;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
+            text-align: center;
+        }
+
+        .popup-box h3 {
+            margin: 0 0 10px;
+        }
+
+        .popup-box p {
+            font-size: 14px;
+            color: #555;
+            overflow-wrap: anywhere;
+        }
+
+        .popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .cancel-btn {
+            background: #ddd;
+            color: #222;
+        }
+
+        .confirm-btn {
+            background: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Owner Page</h2>
+
+    <!-- <input id="key" type="password" placeholder="Admin key" autocomplete="off"> -->
+    <div style="position:relative;">
+        <input id="key" type="password" placeholder="Admin key" autocomplete="off" style="padding-right:45px;">
+
+        <button type="button" id="toggleKey"
+            style="position:absolute;right:5px;top:8px;background:none;border:none;cursor:pointer;font-size:19px;">👁</button>
+    </div>
+    <button class="load-btn" id="load">
+        Load / Refresh Accounts
+    </button>
+
+    <input id="q" placeholder="Search by parent email">
+
+    <input id="em" type="email" placeholder="Parent email to change">
+
+    <button class="paid-btn" id="mp">
+        Mark PAID
+    </button>
+
+    <button class="unpaid-btn" id="mu">
+        Mark NOT PAID
+    </button>
+
+    <p id="out"></p>
+
+    <!-- ONLY TWO ACCOUNT SWITCH BUTTONS -->
+
+    <div class="switch-buttons">
+
+        <button class="paid-btn active" id="showPaid">
+            PAID ACCOUNTS (<span id="paidCount">0</span>)
+        </button>
+
+        <button class="unpaid-btn" id="showUnpaid">
+            NOT PAID ACCOUNTS (<span id="unpaidCount">0</span>)
+        </button>
+
+    </div>
+
+    <!-- SAME TABLE FOR BOTH ACCOUNT TYPES -->
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th>Paid On</th>
+                    <th>Letters</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="accountRows"></tbody>
+
+        </table>
+
+    </div>
+
+    <!-- DELETE CONFIRMATION POPUP -->
+
+    <div class="popup-overlay" id="deletePopup">
+
+        <div class="popup-box">
+
+            <h3>Delete Account?</h3>
+
+            <p>
+                Are you sure you want to permanently delete
+                <strong id="deleteEmail"></strong>?
+            </p>
+
+            <div class="popup-actions">
+
+                <button class="cancel-btn" id="cancelDelete">
+                    Cancel
+                </button>
+
+                <button class="confirm-btn" id="confirmDelete">
+                    Yes, Delete
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<script src="/config.js"></script>
+<script src="admin.js"></script>
+    <script>
+        document.getElementById('toggleKey').addEventListener('click', function () {
+            const key = document.getElementById('key');
+
+            if (key.type === 'password') {
+                key.type = 'text';
+                this.textContent = '🙈';
+            } else {
+                key.type = 'password';
+                this.textContent = '👁';
+            }
+        });
+    </script>
+</body>
+
+</html>
